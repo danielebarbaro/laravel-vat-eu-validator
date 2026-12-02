@@ -434,10 +434,10 @@ class VatValidatorTest extends TestCase
         return [
             'FR valid numeric key (Modulo 97)' => ['FR40303265045'],
             'FR valid numeric key from the official example' => ['FR83404833048'],
-            'FR valid numeric key with a leading zero' => ['FR00100000012'],
+            'FR valid numeric key with a leading zero' => ['FR04409414364'],
             'FR valid SIREN with leading zeros' => ['FR34000123456'],
-            'FR valid alphabetic key without forbidden chars' => ['FRHU356000000'],
-            'FR valid alphanumeric key' => ['FR2A356000000'],
+            'FR valid letter key' => ['FRK7399859412'],
+            'FR valid alphanumeric key' => ['FR4Z123456782'],
         ];
     }
 
@@ -454,6 +454,10 @@ class VatValidatorTest extends TestCase
             'FR forbidden letter I in second key char' => ['FR1I303265045'],
             'FR SIREN too short' => ['FR4030326504'],
             'FR SIREN too long' => ['FR403032650456'],
+            'FR invalid letter key' => ['FRK7399859312'],
+            'FR invalid other letter key' => ['FRL7399859412'],
+            'FR invalid SIREN check digit with a matching numeric key' => ['FR92409414264'],
+            'FR invalid made-up letter key' => ['FRHU356000000'],
         ];
     }
 
