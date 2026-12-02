@@ -111,6 +111,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validPlVatFormatsProvider')]
+    public function testPlVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidPlVatFormatsProvider')]
+    public function testPlVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     #[DataProvider('validIeVatFormatsProvider')]
     public function testIeVatValidFormat(string $vat_number): void
     {
@@ -275,6 +287,31 @@ class VatValidatorTest extends TestCase
             'SI invalid 7 digits' => ['SI1234567'],
             'SI invalid 9 digits' => ['SI123456789'],
             'SI invalid letters' => ['SI1234567A'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validPlVatFormatsProvider(): array
+    {
+        return [
+            'PL valid' => ['PL5211355116'],
+            'PL valid other' => ['PL5840304472'],
+            'PL valid lowercase' => ['pl5342152448'],
+            'PL valid with surrounding spaces' => [' PL5423074698 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidPlVatFormatsProvider(): array
+    {
+        return [
+            'PL invalid check digit' => ['PL5211355117'],
+            'PL invalid remainder 10' => ['PL1234567890'],
+            'PL invalid 9 digits' => ['PL521135511'],
         ];
     }
 

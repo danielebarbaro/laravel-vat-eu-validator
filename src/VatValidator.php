@@ -80,6 +80,10 @@ class VatValidator
 
         $validate_rule = preg_match('/^(?:' . self::$pattern_expression[$country] . ')$/', (string) $number) > 0;
 
+        if ($validate_rule && $country === 'PL') {
+            return $this->validatePlVat($number);
+        }
+
         if ($validate_rule && $country === 'IT') {
             $result = self::luhnCheck($number);
 
@@ -219,5 +223,24 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Polish VAT number.
+     *
+     * The first nine digits weighted 6, 5, 7, 2, 3, 4, 5, 6, 7 sum to the
+     * last digit modulo 11. A remainder of 10 is never issued.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validatePlVat(string $vatNumber): bool
+    {
+        $sum = 0;
+        foreach ([6, 5, 7, 2, 3, 4, 5, 6, 7] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i];
+        }
+
+        return $sum % 11 === (int) $vatNumber[9];
     }
 }
