@@ -267,6 +267,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validSeVatFormatsProvider')]
+    public function testSeVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidSeVatFormatsProvider')]
+    public function testSeVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -808,6 +820,31 @@ class VatValidatorTest extends TestCase
             'CY invalid check letter' => ['CY10259033Z'],
             'CY invalid mistyped digit' => ['CY10246672F'],
             'CY invalid starting with 12' => ['CY12000000F'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validSeVatFormatsProvider(): array
+    {
+        return [
+            'SE valid' => ['SE556200077701'],
+            'SE valid other' => ['SE202100500001'],
+            'SE valid lowercase' => ['se556759324801'],
+            'SE valid with surrounding spaces' => [' SE556043606401 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidSeVatFormatsProvider(): array
+    {
+        return [
+            'SE invalid check digit' => ['SE556200077801'],
+            'SE invalid suffix' => ['SE556200077702'],
+            'SE invalid sequential digits' => ['SE123456789101'],
         ];
     }
 
