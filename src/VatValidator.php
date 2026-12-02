@@ -81,9 +81,7 @@ class VatValidator
         $validate_rule = preg_match('/^(?:' . self::$pattern_expression[$country] . ')$/', (string) $number) > 0;
 
         if ($validate_rule && $country === 'IT') {
-            $result = self::luhnCheck($number);
-
-            return $result % 10 == 0;
+            return $this->validateItVat($number);
         }
 
         if ($validate_rule && $country === 'HU') {
@@ -269,5 +267,27 @@ class VatValidator
         }
 
         return $sum % 11 === 0 || (int) ('2321' . $digits . '11' . $suffix) % 97 === 1;
+    }
+
+    /**
+     * Validates an Italian VAT number.
+     *
+     * The first seven digits identify the taxpayer and cannot all be zero.
+     * The next three are the code of the issuing office: 001 to 100, 120,
+     * 121, 888 or 999. The last digit is a Luhn check digit.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateItVat(string $vatNumber): bool
+    {
+        $office = (int) substr($vatNumber, 7, 3);
+        $isOfficeCode = ($office >= 1 && $office <= 100) || in_array($office, [120, 121, 888, 999], true);
+
+        if ((int) substr($vatNumber, 0, 7) === 0 || ! $isOfficeCode) {
+            return false;
+        }
+
+        return self::luhnCheck($vatNumber) % 10 === 0;
     }
 }
