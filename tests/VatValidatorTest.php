@@ -258,10 +258,10 @@ class VatValidatorTest extends TestCase
     public static function validSiVatFormatsProvider(): array
     {
         return [
-            'SI valid 8 digits' => ['SI12345678'],
-            'SI valid starting with 9' => ['SI98765432'],
-            'SI valid lowercase' => ['si12345678'],
-            'SI valid with surrounding spaces' => [' SI12345678 '],
+            'SI valid 8 digits' => ['SI26808498'],
+            'SI valid starting with 9' => ['SI92351069'],
+            'SI valid lowercase' => ['si50223054'],
+            'SI valid with surrounding spaces' => [' SI56951442 '],
         ];
     }
 
@@ -275,6 +275,8 @@ class VatValidatorTest extends TestCase
             'SI invalid 7 digits' => ['SI1234567'],
             'SI invalid 9 digits' => ['SI123456789'],
             'SI invalid letters' => ['SI1234567A'],
+            'SI invalid check digit' => ['SI26808499'],
+            'SI invalid sequential digits' => ['SI12345678'],
         ];
     }
 
