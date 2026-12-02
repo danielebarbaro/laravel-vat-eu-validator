@@ -207,6 +207,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validLuVatFormatsProvider')]
+    public function testLuVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidLuVatFormatsProvider')]
+    public function testLuVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -625,6 +637,31 @@ class VatValidatorTest extends TestCase
             'FI invalid check digit' => ['FI02459043'],
             'FI invalid sequential digits' => ['FI12345678'],
             'FI invalid 7 digits' => ['FI0245904'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validLuVatFormatsProvider(): array
+    {
+        return [
+            'LU valid' => ['LU15027442'],
+            'LU valid other' => ['LU10590281'],
+            'LU valid lowercase' => ['lu19406747'],
+            'LU valid with surrounding spaces' => [' LU22991225 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidLuVatFormatsProvider(): array
+    {
+        return [
+            'LU invalid check digits' => ['LU15027443'],
+            'LU invalid sequential digits' => ['LU12345678'],
+            'LU invalid check digits above 88' => ['LU00000089'],
         ];
     }
 
