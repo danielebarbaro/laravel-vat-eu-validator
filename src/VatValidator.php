@@ -132,6 +132,10 @@ class VatValidator
             return $this->validateLuVat($number);
         }
 
+        if ($validate_rule && $country === 'EE') {
+            return $this->validateEeVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -481,5 +485,24 @@ class VatValidator
     private function validateLuVat(string $vatNumber): bool
     {
         return (int) substr($vatNumber, 0, 6) % 89 === (int) substr($vatNumber, 6, 2);
+    }
+
+    /**
+     * Validates an Estonian VAT number.
+     *
+     * The nine digits weighted 3, 7, 1, 3, 7, 1, 3, 7, 1 sum to a multiple
+     * of 10.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateEeVat(string $vatNumber): bool
+    {
+        $sum = 0;
+        foreach ([3, 7, 1, 3, 7, 1, 3, 7, 1] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i];
+        }
+
+        return $sum % 10 === 0;
     }
 }
