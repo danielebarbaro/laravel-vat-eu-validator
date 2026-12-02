@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'ES') {
+            return $this->validateEsVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,49 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Spanish VAT number.
+     *
+     * Residents (a digit first), foreigners (X, Y or Z, read as 0, 1 or 2)
+     * and individuals without either (K, L or M) end with the number modulo
+     * 23 as a letter. Legal entities end with a Luhn check digit, or the
+     * letter at its position in JABCDEFGHI.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateEsVat(string $vatNumber): bool
+    {
+        $letters = 'TRWAGMYFPDXBNJZSQVHLCKE';
+        $first = $vatNumber[0];
+        $last = $vatNumber[8];
+
+        if (ctype_digit($first)) {
+            return $letters[(int) substr($vatNumber, 0, 8) % 23] === $last;
+        }
+
+        if (str_contains('XYZ', $first)) {
+            return $letters[(int) (strpos('XYZ', $first) . substr($vatNumber, 1, 7)) % 23] === $last;
+        }
+
+        if (str_contains('KLM', $first)) {
+            return $letters[(int) substr($vatNumber, 1, 7) % 23] === $last;
+        }
+
+        if (! str_contains('ABCDEFGHJNPQRSUVW', $first)) {
+            return false;
+        }
+
+        $sum = 0;
+        for ($i = 1; $i < 8; ++$i) {
+            $value = (int) $vatNumber[$i] * ($i % 2 === 1 ? 2 : 1);
+            $sum += $value > 9 ? $value - 9 : $value;
+        }
+
+        $check = (10 - $sum % 10) % 10;
+
+        return $last === (string) $check || $last === 'JABCDEFGHI'[$check];
     }
 }
