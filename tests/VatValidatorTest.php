@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validDkVatFormatsProvider')]
+    public function testDkVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidDkVatFormatsProvider')]
+    public function testDkVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,33 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validDkVatFormatsProvider(): array
+    {
+        return [
+            'DK valid' => ['DK13585628'],
+            'DK valid other' => ['DK25863526'],
+            'DK valid with spaces between pairs' => ['DK13 58 56 28'],
+            'DK valid lowercase' => ['dk10503280'],
+            'DK valid with surrounding spaces' => [' DK32271502 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidDkVatFormatsProvider(): array
+    {
+        return [
+            'DK invalid check digit' => ['DK13585627'],
+            'DK invalid swapped digits' => ['DK11965658'],
+            'DK invalid sequential digits' => ['DK12345678'],
+            'DK invalid leading zero' => ['DK01234560'],
         ];
     }
 
