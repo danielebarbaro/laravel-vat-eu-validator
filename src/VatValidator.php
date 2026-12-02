@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'SE') {
+            return $this->validateSeVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,29 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Swedish VAT number.
+     *
+     * The ten digits of the organisation number end with a Luhn check digit
+     * and are followed by 01.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateSeVat(string $vatNumber): bool
+    {
+        if (! str_ends_with($vatNumber, '01')) {
+            return false;
+        }
+
+        $sum = 0;
+        for ($i = 0; $i < 10; ++$i) {
+            $value = (int) $vatNumber[$i] * ($i % 2 === 0 ? 2 : 1);
+            $sum += $value > 9 ? $value - 9 : $value;
+        }
+
+        return $sum % 10 === 0;
     }
 }
