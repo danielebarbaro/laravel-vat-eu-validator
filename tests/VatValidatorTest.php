@@ -195,6 +195,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validFiVatFormatsProvider')]
+    public function testFiVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidFiVatFormatsProvider')]
+    public function testFiVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -588,6 +600,31 @@ class VatValidatorTest extends TestCase
             'DK invalid swapped digits' => ['DK11965658'],
             'DK invalid sequential digits' => ['DK12345678'],
             'DK invalid leading zero' => ['DK01234560'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validFiVatFormatsProvider(): array
+    {
+        return [
+            'FI valid' => ['FI02459042'],
+            'FI valid other' => ['FI20774740'],
+            'FI valid lowercase' => ['fi09826511'],
+            'FI valid with surrounding spaces' => [' FI24416318 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidFiVatFormatsProvider(): array
+    {
+        return [
+            'FI invalid check digit' => ['FI02459043'],
+            'FI invalid sequential digits' => ['FI12345678'],
+            'FI invalid 7 digits' => ['FI0245904'],
         ];
     }
 

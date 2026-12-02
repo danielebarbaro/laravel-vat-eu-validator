@@ -124,6 +124,10 @@ class VatValidator
             return $this->validateDkVat($number);
         }
 
+        if ($validate_rule && $country === 'FI') {
+            return $this->validateFiVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -438,6 +442,25 @@ class VatValidator
         $sum = 0;
         foreach ([2, 7, 6, 5, 4, 3, 2, 1] as $i => $weight) {
             $sum += $weight * (int) $digits[$i];
+        }
+
+        return $sum % 11 === 0;
+    }
+
+    /**
+     * Validates a Finnish VAT number.
+     *
+     * The eight digits weighted 7, 9, 10, 5, 8, 4, 2, 1 sum to a multiple
+     * of 11.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateFiVat(string $vatNumber): bool
+    {
+        $sum = 0;
+        foreach ([7, 9, 10, 5, 8, 4, 2, 1] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i];
         }
 
         return $sum % 11 === 0;
