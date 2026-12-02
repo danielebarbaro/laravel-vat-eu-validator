@@ -1,7 +1,7 @@
 ## Laravel VAT EU Validator
 
 This package validates EU VAT numbers. It checks the format locally (regex,
-plus a checksum for IT, HU and FR) and the existence against VIES, the
+plus a checksum for IT, HU, FR and BE) and the existence against VIES, the
 European Commission service. Use its rules and facade instead of writing VAT
 regexes or calling VIES by hand.
 

@@ -206,10 +206,11 @@ class VatValidatorTest extends TestCase
     public static function validBeVatFormatsProvider(): array
     {
         return [
-            'BE valid starting with 0' => ['BE0123456789'],
-            'BE valid starting with 1' => ['BE1123456789'],
-            'BE valid lowercase' => ['be0123456789'],
-            'BE valid with surrounding spaces' => [' BE0123456789 '],
+            'BE valid starting with 0' => ['BE0417497106'],
+            'BE valid starting with 1' => ['BE1001234592'],
+            'BE valid with check digits 97' => ['BE0000009797'],
+            'BE valid lowercase' => ['be0202239951'],
+            'BE valid with surrounding spaces' => [' BE0403227515 '],
         ];
     }
 
@@ -224,6 +225,8 @@ class VatValidatorTest extends TestCase
             'BE invalid 9 digits' => ['BE012345678'],
             'BE invalid 11 digits' => ['BE01234567890'],
             'BE invalid letters' => ['BE012345678A'],
+            'BE invalid check digits' => ['BE0417497107'],
+            'BE invalid check digits 00 instead of 97' => ['BE0000009700'],
         ];
     }
 
