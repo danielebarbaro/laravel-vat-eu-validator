@@ -147,6 +147,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validDeVatFormatsProvider')]
+    public function testDeVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidDeVatFormatsProvider')]
+    public function testDeVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -430,6 +442,33 @@ class VatValidatorTest extends TestCase
             'IT invalid office code 119' => ['IT00743111197'],
             'IT invalid office code 500' => ['IT00743115008'],
             'IT invalid taxpayer number of zeros' => ['IT00000000018'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validDeVatFormatsProvider(): array
+    {
+        return [
+            'DE valid' => ['DE811363057'],
+            'DE valid check digit 0' => ['DE129390950'],
+            'DE valid lowercase' => ['de129304291'],
+            'DE valid with surrounding spaces' => [' DE195131068 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidDeVatFormatsProvider(): array
+    {
+        return [
+            'DE invalid check digit' => ['DE811363058'],
+            'DE invalid swapped digits' => ['DE813913875'],
+            'DE invalid sequential digits' => ['DE123456789'],
+            'DE invalid leading zero' => ['DE012345679'],
+            'DE invalid 8 digits' => ['DE81136305'],
         ];
     }
 
