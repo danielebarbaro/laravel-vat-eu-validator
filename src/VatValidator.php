@@ -144,6 +144,10 @@ class VatValidator
             return $this->validateHrVat($number);
         }
 
+        if ($validate_rule && $country === 'CY') {
+            return $this->validateCyVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -554,5 +558,31 @@ class VatValidator
         }
 
         return (11 - $product) % 10 === (int) $vatNumber[10];
+    }
+
+    /**
+     * Validates a Cypriot VAT number.
+     *
+     * Numbers never start with 12. The check letter is the digits in odd
+     * positions, each mapped to 1, 0, 5, 7, 9, 13, 15, 17, 19 or 21, plus
+     * the digits in even positions, modulo 26.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateCyVat(string $vatNumber): bool
+    {
+        if (str_starts_with($vatNumber, '12')) {
+            return false;
+        }
+
+        $oddDigitValues = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21];
+        $sum = 0;
+        for ($i = 0; $i < 8; ++$i) {
+            $digit = (int) $vatNumber[$i];
+            $sum += $i % 2 === 0 ? $oddDigitValues[$digit] : $digit;
+        }
+
+        return chr(ord('A') + $sum % 26) === $vatNumber[8];
     }
 }

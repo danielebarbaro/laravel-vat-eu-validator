@@ -255,6 +255,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validCyVatFormatsProvider')]
+    public function testCyVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidCyVatFormatsProvider')]
+    public function testCyVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -770,6 +782,32 @@ class VatValidatorTest extends TestCase
         return [
             'HR invalid check digit' => ['HR33392005962'],
             'HR invalid sequential digits' => ['HR12345678901'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validCyVatFormatsProvider(): array
+    {
+        return [
+            'CY valid' => ['CY10259033P'],
+            'CY valid other' => ['CY10274231F'],
+            'CY valid starting with 0' => ['CY00632993F'],
+            'CY valid lowercase' => ['cy10246672x'],
+            'CY valid with surrounding spaces' => [' CY10285193Z '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidCyVatFormatsProvider(): array
+    {
+        return [
+            'CY invalid check letter' => ['CY10259033Z'],
+            'CY invalid mistyped digit' => ['CY10246672F'],
+            'CY invalid starting with 12' => ['CY12000000F'],
         ];
     }
 
