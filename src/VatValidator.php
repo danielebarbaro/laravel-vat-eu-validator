@@ -78,125 +78,42 @@ class VatValidator
             return false;
         }
 
-        $validate_rule = preg_match('/^(?:' . self::$pattern_expression[$country] . ')$/', (string) $number) > 0;
-
-        if ($validate_rule && $country === 'IT') {
-            return $this->validateItVat($number);
+        if (preg_match('/^(?:' . self::$pattern_expression[$country] . ')$/', (string) $number) !== 1) {
+            return false;
         }
 
-        if ($validate_rule && $country === 'HU') {
-            return $this->validateHuVat($number);
-        }
-
-        if ($validate_rule && $country === 'FR') {
-            return $this->validateFrVat($number);
-        }
-
-        if ($validate_rule && $country === 'BE') {
-            return $this->validateBeVat($number);
-        }
-
-        if ($validate_rule && $country === 'NL') {
-            return $this->validateNlVat($number);
-        }
-
-        if ($validate_rule && $country === 'DE') {
-            return $this->validateDeVat($number);
-        }
-
-        if ($validate_rule && $country === 'AT') {
-            return $this->validateAtVat($number);
-        }
-
-        if ($validate_rule && $country === 'PL') {
-            return $this->validatePlVat($number);
-        }
-
-        if ($validate_rule && $country === 'PT') {
-            return $this->validatePtVat($number);
-        }
-
-        if ($validate_rule && $country === 'SI') {
-            return $this->validateSiVat($number);
-        }
-
-        if ($validate_rule && $country === 'DK') {
-            return $this->validateDkVat($number);
-        }
-
-        if ($validate_rule && $country === 'FI') {
-            return $this->validateFiVat($number);
-        }
-
-        if ($validate_rule && $country === 'LU') {
-            return $this->validateLuVat($number);
-        }
-
-        if ($validate_rule && $country === 'EE') {
-            return $this->validateEeVat($number);
-        }
-
-        if ($validate_rule && $country === 'MT') {
-            return $this->validateMtVat($number);
-        }
-
-        if ($validate_rule && $country === 'HR') {
-            return $this->validateHrVat($number);
-        }
-
-        if ($validate_rule && $country === 'CY') {
-            return $this->validateCyVat($number);
-        }
-
-        if ($validate_rule && $country === 'SE') {
-            return $this->validateSeVat($number);
-        }
-
-        if ($validate_rule && $country === 'EL') {
-            return $this->validateElVat($number);
-        }
-
-        if ($validate_rule && $country === 'LT') {
-            return $this->validateLtVat($number);
-        }
-
-        if ($validate_rule && $country === 'LV') {
-            return $this->validateLvVat($number);
-        }
-
-        if ($validate_rule && $country === 'CZ') {
-            return $this->validateCzVat($number);
-        }
-
-        if ($validate_rule && $country === 'SK') {
-            return $this->validateSkVat($number);
-        }
-
-        if ($validate_rule && $country === 'BG') {
-            return $this->validateBgVat($number);
-        }
-
-        if ($validate_rule && $country === 'RO') {
-            return $this->validateRoVat($number);
-        }
-
-        if ($validate_rule && $country === 'ES') {
-            return $this->validateEsVat($number);
-        }
-
-        if ($validate_rule && $country === 'IE') {
-            return $this->validateIeVat($number);
-        }
-
-        if ($validate_rule && ($country === 'GB' || $country === 'XI')) {
-            return $this->validateGbVat($number);
-        }
-
-        if ($validate_rule && $country === 'CH') {
-            return $this->validateChVat($number);
-        }
-
-        return $validate_rule;
+        return match ($country) {
+            'AT' => $this->validateAtVat($number),
+            'BE' => $this->validateBeVat($number),
+            'BG' => $this->validateBgVat($number),
+            'CH' => $this->validateChVat($number),
+            'CY' => $this->validateCyVat($number),
+            'CZ' => $this->validateCzVat($number),
+            'DE' => $this->validateDeVat($number),
+            'DK' => $this->validateDkVat($number),
+            'EE' => $this->validateEeVat($number),
+            'EL' => $this->validateElVat($number),
+            'ES' => $this->validateEsVat($number),
+            'FI' => $this->validateFiVat($number),
+            'FR' => $this->validateFrVat($number),
+            'GB', 'XI' => $this->validateGbVat($number),
+            'HR' => $this->validateHrVat($number),
+            'HU' => $this->validateHuVat($number),
+            'IE' => $this->validateIeVat($number),
+            'IT' => $this->validateItVat($number),
+            'LT' => $this->validateLtVat($number),
+            'LU' => $this->validateLuVat($number),
+            'LV' => $this->validateLvVat($number),
+            'MT' => $this->validateMtVat($number),
+            'NL' => $this->validateNlVat($number),
+            'PL' => $this->validatePlVat($number),
+            'PT' => $this->validatePtVat($number),
+            'RO' => $this->validateRoVat($number),
+            'SE' => $this->validateSeVat($number),
+            'SI' => $this->validateSiVat($number),
+            'SK' => $this->validateSkVat($number),
+            default => true,
+        };
     }
 
     /**
