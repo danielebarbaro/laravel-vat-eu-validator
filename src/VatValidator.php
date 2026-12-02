@@ -86,6 +86,10 @@ class VatValidator
             return $result % 10 == 0;
         }
 
+        if ($validate_rule && $country === 'PT') {
+            return $this->validatePtVat($number);
+        }
+
         if ($validate_rule && $country === 'HU') {
             return $this->validateHuVat($number);
         }
@@ -196,6 +200,29 @@ class VatValidator
     public function validate(string $vatNumber): bool
     {
         return $this->validateFormat($vatNumber) && $this->validateExistence($vatNumber);
+    }
+
+    /**
+     * Validates a Portuguese VAT number.
+     *
+     * The first digit is never 0. The last digit is 11 minus the first eight
+     * weighted 9 down to 2, modulo 11, with 10 and 11 written as 0.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validatePtVat(string $vatNumber): bool
+    {
+        if ($vatNumber[0] === '0') {
+            return false;
+        }
+
+        $sum = 0;
+        for ($i = 0; $i < 8; ++$i) {
+            $sum += (9 - $i) * (int) $vatNumber[$i];
+        }
+
+        return (11 - $sum % 11) % 11 % 10 === (int) $vatNumber[8];
     }
 
     /**
