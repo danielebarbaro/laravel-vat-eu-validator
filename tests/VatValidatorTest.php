@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validElVatFormatsProvider')]
+    public function testElVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidElVatFormatsProvider')]
+    public function testElVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,30 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validElVatFormatsProvider(): array
+    {
+        return [
+            'EL valid' => ['EL094012834'],
+            'EL valid other' => ['EL082499478'],
+            'EL valid lowercase' => ['el039868210'],
+            'EL valid with surrounding spaces' => [' EL094237076 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidElVatFormatsProvider(): array
+    {
+        return [
+            'EL invalid check digit' => ['EL094012835'],
+            'EL invalid sequential digits' => ['EL123456789'],
         ];
     }
 
