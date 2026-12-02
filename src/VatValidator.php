@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'BG') {
+            return $this->validateBgVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,61 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Bulgarian VAT number.
+     *
+     * Nine digits are legal entities, weighted 1 to 8 (or 3 to 10 when that
+     * leaves 10) modulo 11. Ten digits are a citizen's EGN, which starts
+     * with a birth date, a foreigner's PNF or another taxpayer's number,
+     * each with its own weights.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateBgVat(string $vatNumber): bool
+    {
+        $weightedSum = static function (array $weights) use ($vatNumber): int {
+            $sum = 0;
+            foreach ($weights as $i => $weight) {
+                $sum += $weight * (int) $vatNumber[$i];
+            }
+
+            return $sum;
+        };
+
+        if (strlen($vatNumber) === 9) {
+            $sum = $weightedSum(range(1, 8));
+
+            if ($sum % 11 === 10) {
+                $sum = $weightedSum(range(3, 10));
+            }
+
+            return $sum % 11 % 10 === (int) $vatNumber[8];
+        }
+
+        $check = (int) $vatNumber[9];
+
+        $year = 1900 + (int) substr($vatNumber, 0, 2);
+        $month = (int) substr($vatNumber, 2, 2);
+        if ($month > 40) {
+            $year += 100;
+            $month -= 40;
+        } elseif ($month > 20) {
+            $year -= 100;
+            $month -= 20;
+        }
+
+        if (checkdate($month, (int) substr($vatNumber, 4, 2), $year)
+            && $weightedSum([2, 4, 8, 5, 10, 9, 7, 3, 6]) % 11 % 10 === $check) {
+            return true;
+        }
+
+        if ($weightedSum([21, 19, 17, 13, 11, 9, 7, 3, 1]) % 10 === $check) {
+            return true;
+        }
+
+        return (11 - $weightedSum([4, 3, 2, 7, 6, 5, 4, 3, 2]) % 11) % 11 === $check;
     }
 }

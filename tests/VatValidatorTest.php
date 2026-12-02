@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validBgVatFormatsProvider')]
+    public function testBgVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidBgVatFormatsProvider')]
+    public function testBgVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,37 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validBgVatFormatsProvider(): array
+    {
+        return [
+            'BG valid legal entity' => ['BG175074752'],
+            'BG valid legal entity other' => ['BG131202360'],
+            'BG valid EGN' => ['BG7523169263'],
+            'BG valid EGN born in the 1800s' => ['BG8032056031'],
+            'BG valid EGN born in the 2000s' => ['BG7542011030'],
+            'BG valid PNF' => ['BG7111042925'],
+            'BG valid other taxpayer' => ['BG8019010008'],
+            'BG valid lowercase' => ['bg103873594'],
+            'BG valid with surrounding spaces' => [' BG200442771 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidBgVatFormatsProvider(): array
+    {
+        return [
+            'BG invalid legal entity check digit' => ['BG175074753'],
+            'BG invalid legal entity mistyped digit' => ['BG131172009'],
+            'BG invalid 10 digits under every scheme' => ['BG7111042922'],
+            'BG invalid sequential digits' => ['BG1234567890'],
         ];
     }
 
