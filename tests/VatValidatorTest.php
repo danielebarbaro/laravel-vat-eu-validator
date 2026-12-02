@@ -395,12 +395,13 @@ class VatValidatorTest extends TestCase
     public static function validXiVatFormatsProvider(): array
     {
         return [
-            'XI valid standard 9 digits' => ['XI123456789'],
-            'XI valid 12 digits' => ['XI123456789012'],
+            'XI valid standard 9 digits' => ['XI980780684'],
+            'XI valid 12 digits' => ['XI980780684001'],
+            'XI valid other' => ['XI432525179'],
             'XI valid special prefix GD' => ['XIGD123'],
-            'XI valid special prefix HA' => ['XIHA123'],
-            'XI valid lowercase' => ['xi123456789'],
-            'XI valid with surrounding spaces' => [' XI123456789 '],
+            'XI valid special prefix HA' => ['XIHA567'],
+            'XI valid lowercase' => ['xi980780684'],
+            'XI valid with surrounding spaces' => [' XI980780684 '],
         ];
     }
 
@@ -418,6 +419,10 @@ class VatValidatorTest extends TestCase
             'XI invalid HA too long' => ['XIHA1234'],
             'XI invalid unknown prefix' => ['XIZZ123'],
             'XI leakage test' => ['XIXX123456789012YY'],
+            'XI invalid check digits' => ['XI802311781'],
+            'XI invalid sequential digits' => ['XI123456789'],
+            'XI invalid GD above 499' => ['XIGD500'],
+            'XI invalid HA below 500' => ['XIHA123'],
         ];
     }
 
