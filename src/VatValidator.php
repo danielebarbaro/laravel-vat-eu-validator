@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'SK') {
+            return $this->validateSkVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,61 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Slovak VAT number.
+     *
+     * Legal entities never start with 0, have 2, 3, 4, 7, 8 or 9 as their
+     * third digit and are divisible by 11. Individuals use their birth
+     * number.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateSkVat(string $vatNumber): bool
+    {
+        if ($this->isBirthNumber($vatNumber)) {
+            return true;
+        }
+
+        return $vatNumber[0] !== '0'
+            && in_array($vatNumber[2], ['2', '3', '4', '7', '8', '9'], true)
+            && (int) $vatNumber % 11 === 0;
+    }
+
+    /**
+     * Whether a number is a valid Czech or Slovak birth number.
+     *
+     * Nine-digit numbers were issued until 1953 and carry no check digit.
+     * Ten-digit ones end with the first nine modulo 11, modulo 10. Women
+     * have 50, and later registrations 20, added to the month.
+     *
+     * @param string $number
+     * @return bool
+     */
+    private function isBirthNumber(string $number): bool
+    {
+        $year = 1900 + (int) substr($number, 0, 2);
+        $month = (int) substr($number, 2, 2) % 50 % 20;
+        $day = (int) substr($number, 4, 2);
+
+        if (strlen($number) === 9) {
+            if ($year >= 1980) {
+                $year -= 100;
+            }
+
+            if ($year > 1953) {
+                return false;
+            }
+        } elseif ($year < 1954) {
+            $year += 100;
+        }
+
+        if (! checkdate($month, $day, $year)) {
+            return false;
+        }
+
+        return strlen($number) === 9 || (int) substr($number, 0, 9) % 11 % 10 === (int) $number[9];
     }
 }

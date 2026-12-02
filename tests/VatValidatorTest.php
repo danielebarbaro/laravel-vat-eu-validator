@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validSkVatFormatsProvider')]
+    public function testSkVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidSkVatFormatsProvider')]
+    public function testSkVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,33 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validSkVatFormatsProvider(): array
+    {
+        return [
+            'SK valid legal entity' => ['SK2022749619'],
+            'SK valid legal entity other' => ['SK1078449064'],
+            'SK valid birth number' => ['SK7103192745'],
+            'SK valid lowercase' => ['sk2020237945'],
+            'SK valid with surrounding spaces' => [' SK2021853504 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidSkVatFormatsProvider(): array
+    {
+        return [
+            'SK invalid check digit' => ['SK2022749618'],
+            'SK invalid leading zero' => ['SK0122749616'],
+            'SK invalid third digit' => ['SK2012749618'],
+            'SK invalid birth number check digit' => ['SK7103192746'],
         ];
     }
 
