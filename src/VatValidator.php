@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && ($country === 'GB' || $country === 'XI')) {
+            return $this->validateGbVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,35 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a UK VAT number.
+     *
+     * Government departments are GD000 to GD499 and health authorities
+     * HA500 to HA999. Other numbers weighted 8, 7, 6, 5, 4, 3, 2, 10, 1 sum
+     * to 0 modulo 97, or from 100 onwards also to 42 or 55.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateGbVat(string $vatNumber): bool
+    {
+        if (strlen($vatNumber) === 5) {
+            $number = (int) substr($vatNumber, 2);
+
+            return str_starts_with($vatNumber, 'GD') ? $number < 500 : $number >= 500;
+        }
+
+        $sum = 0;
+        foreach ([8, 7, 6, 5, 4, 3, 2, 10, 1] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i];
+        }
+
+        if ((int) substr($vatNumber, 0, 3) >= 100) {
+            return in_array($sum % 97, [0, 42, 55], true);
+        }
+
+        return $sum % 97 === 0;
     }
 }
