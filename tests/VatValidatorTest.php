@@ -363,6 +363,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validEsVatFormatsProvider')]
+    public function testEsVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidEsVatFormatsProvider')]
+    public function testEsVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -1124,6 +1136,38 @@ class VatValidatorTest extends TestCase
             'RO invalid check digit' => ['RO18547291'],
             'RO invalid leading zero' => ['RO0573768'],
             'RO invalid sequential digits' => ['RO1234567890'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validEsVatFormatsProvider(): array
+    {
+        return [
+            'ES valid legal entity with check digit' => ['ESA28184661'],
+            'ES valid legal entity with check letter' => ['ESQ2818015F'],
+            'ES valid resident' => ['ES54362315K'],
+            'ES valid foreigner X' => ['ESX5253868R'],
+            'ES valid foreigner Y' => ['ESY5277343F'],
+            'ES valid foreigner Z' => ['ESZ5277343K'],
+            'ES valid individual without DNI or NIE' => ['ESM1234567L'],
+            'ES valid lowercase' => ['esb58378431'],
+            'ES valid with surrounding spaces' => [' ESB64717838 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidEsVatFormatsProvider(): array
+    {
+        return [
+            'ES invalid legal entity check digit' => ['ESB64717839'],
+            'ES invalid legal entity check letter' => ['ESK2814015F'],
+            'ES invalid resident check letter' => ['ES54362415K'],
+            'ES invalid foreigner check letter' => ['ESX2322300W'],
+            'ES invalid legal entity letter' => ['ESI1234567D'],
         ];
     }
 
