@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'SI') {
+            return $this->validateSiVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,26 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Slovenian VAT number.
+     *
+     * The last digit is 11 minus the first seven weighted 8 down to 2,
+     * modulo 11. A result of 10 is written as 0; 11 is never issued.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateSiVat(string $vatNumber): bool
+    {
+        $sum = 0;
+        for ($i = 0; $i < 7; ++$i) {
+            $sum += (8 - $i) * (int) $vatNumber[$i];
+        }
+
+        $check = 11 - $sum % 11;
+
+        return $check !== 11 && $check % 10 === (int) $vatNumber[7];
     }
 }
