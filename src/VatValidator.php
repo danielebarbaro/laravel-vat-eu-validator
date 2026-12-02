@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'LU') {
+            return $this->validateLuVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,18 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Luxembourgish VAT number.
+     *
+     * The last two digits are the first six modulo 89.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateLuVat(string $vatNumber): bool
+    {
+        return (int) substr($vatNumber, 0, 6) % 89 === (int) substr($vatNumber, 6, 2);
     }
 }
