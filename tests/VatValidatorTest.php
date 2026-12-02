@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validNlVatFormatsProvider')]
+    public function testNlVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidNlVatFormatsProvider')]
+    public function testNlVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -309,6 +321,35 @@ class VatValidatorTest extends TestCase
             'IE invalid old style too short' => ['IE1A2345A'],
             'IE invalid old style check letter out of range' => ['IE1A23456X'],
             'IE invalid too long' => ['IE1234567FAB'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validNlVatFormatsProvider(): array
+    {
+        return [
+            'NL valid eleven test' => ['NL002065538B01'],
+            'NL valid eleven test with another suffix' => ['NL001671248B03'],
+            'NL valid modulo 97 from the official example' => ['NL000099998B57'],
+            'NL valid lowercase' => ['nl002065538b01'],
+            'NL valid with surrounding spaces' => [' NL002065538B01 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidNlVatFormatsProvider(): array
+    {
+        return [
+            'NL invalid eleven test' => ['NL002065539B01'],
+            'NL invalid modulo 97' => ['NL000099998B58'],
+            'NL invalid sequential digits' => ['NL123456789B01'],
+            'NL invalid all zeros' => ['NL000000000B01'],
+            'NL invalid suffix 00' => ['NL002065538B00'],
+            'NL invalid missing B' => ['NL00206553801'],
         ];
     }
 
