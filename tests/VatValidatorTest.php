@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validRoVatFormatsProvider')]
+    public function testRoVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidRoVatFormatsProvider')]
+    public function testRoVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,32 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validRoVatFormatsProvider(): array
+    {
+        return [
+            'RO valid 8 digits' => ['RO18547290'],
+            'RO valid 6 digits' => ['RO573768'],
+            'RO valid 7 digits' => ['RO1822964'],
+            'RO valid lowercase' => ['ro16621241'],
+            'RO valid with surrounding spaces' => [' RO24736200 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidRoVatFormatsProvider(): array
+    {
+        return [
+            'RO invalid check digit' => ['RO18547291'],
+            'RO invalid leading zero' => ['RO0573768'],
+            'RO invalid sequential digits' => ['RO1234567890'],
         ];
     }
 
