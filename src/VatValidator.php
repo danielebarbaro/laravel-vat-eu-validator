@@ -136,6 +136,10 @@ class VatValidator
             return $this->validateEeVat($number);
         }
 
+        if ($validate_rule && $country === 'MT') {
+            return $this->validateMtVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -504,5 +508,28 @@ class VatValidator
         }
 
         return $sum % 10 === 0;
+    }
+
+    /**
+     * Validates a Maltese VAT number.
+     *
+     * The first digit is never 0 and the eight digits weighted 3, 4, 6, 7,
+     * 8, 9, 10, 1 sum to a multiple of 37.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateMtVat(string $vatNumber): bool
+    {
+        if ($vatNumber[0] === '0') {
+            return false;
+        }
+
+        $sum = 0;
+        foreach ([3, 4, 6, 7, 8, 9, 10, 1] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i];
+        }
+
+        return $sum % 37 === 0;
     }
 }

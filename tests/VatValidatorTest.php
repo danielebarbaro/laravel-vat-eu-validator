@@ -231,6 +231,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validMtVatFormatsProvider')]
+    public function testMtVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidMtVatFormatsProvider')]
+    public function testMtVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -699,6 +711,30 @@ class VatValidatorTest extends TestCase
             'EE invalid check digit' => ['EE100931559'],
             'EE invalid swapped digits' => ['EE100941558'],
             'EE invalid sequential digits' => ['EE123456789'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validMtVatFormatsProvider(): array
+    {
+        return [
+            'MT valid' => ['MT10396417'],
+            'MT valid other' => ['MT17025737'],
+            'MT valid lowercase' => ['mt11679112'],
+            'MT valid with surrounding spaces' => [' MT19661023 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidMtVatFormatsProvider(): array
+    {
+        return [
+            'MT invalid check digit' => ['MT10396418'],
+            'MT invalid sequential digits' => ['MT12345678'],
         ];
     }
 
