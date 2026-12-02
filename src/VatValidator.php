@@ -168,6 +168,10 @@ class VatValidator
             return $this->validateCzVat($number);
         }
 
+        if ($validate_rule && $country === 'SK') {
+            return $this->validateSkVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -795,5 +799,26 @@ class VatValidator
         }
 
         return strlen($number) === 9 || (int) substr($number, 0, 9) % 11 % 10 === (int) $number[9];
+    }
+
+    /**
+     * Validates a Slovak VAT number.
+     *
+     * Legal entities never start with 0, have 2, 3, 4, 7, 8 or 9 as their
+     * third digit and are divisible by 11. Individuals use their birth
+     * number.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateSkVat(string $vatNumber): bool
+    {
+        if ($this->isBirthNumber($vatNumber)) {
+            return true;
+        }
+
+        return $vatNumber[0] !== '0'
+            && in_array($vatNumber[2], ['2', '3', '4', '7', '8', '9'], true)
+            && (int) $vatNumber % 11 === 0;
     }
 }
