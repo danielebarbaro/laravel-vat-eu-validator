@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'CH') {
+            return $this->validateChVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,29 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Swiss VAT number.
+     *
+     * The last digit of the UID is 11 minus the first eight weighted 5, 4,
+     * 3, 2, 7, 6, 5, 4, modulo 11; 10 is never issued. The old six-digit
+     * numbers have no check digit.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateChVat(string $vatNumber): bool
+    {
+        if ($vatNumber[0] !== 'E') {
+            return true;
+        }
+
+        $sum = 0;
+        foreach ([5, 4, 3, 2, 7, 6, 5, 4] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i + 1];
+        }
+
+        return (11 - $sum % 11) % 11 === (int) $vatNumber[9];
     }
 }

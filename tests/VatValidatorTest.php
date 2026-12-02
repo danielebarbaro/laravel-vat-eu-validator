@@ -316,16 +316,17 @@ class VatValidatorTest extends TestCase
     {
         return [
             'CH valid 6 digits' => ['CH123456'],
-            'CH valid E + 9 digits' => ['CHE123456789'],
-            'CH valid E + 9 digits + TVA' => ['CHE123456789TVA'],
-            'CH valid E + 9 digits + MWST' => ['CHE123456789MWST'],
-            'CH valid E + 9 digits + IVA' => ['CHE123456789IVA'],
-            'CH valid E + 9 digits + space + TVA' => ['CHE123456789 TVA'],
-            'CH valid E + 9 digits + space + MWST' => ['CHE123456789 MWST'],
-            'CH valid E + 9 digits + space + IVA' => ['CHE123456789 IVA'],
+            'CH valid E + 9 digits' => ['CHE107787577'],
+            'CH valid E + 9 digits + TVA' => ['CHE107787577TVA'],
+            'CH valid E + 9 digits + MWST' => ['CHE107787577MWST'],
+            'CH valid E + 9 digits + IVA' => ['CHE107787577IVA'],
+            'CH valid E + 9 digits + space + TVA' => ['CHE107787577 TVA'],
+            'CH valid E + 9 digits + space + MWST' => ['CHE107787577 MWST'],
+            'CH valid E + 9 digits + space + IVA' => ['CHE107787577 IVA'],
+            'CH valid other UID' => ['CHE100155212'],
             'CH valid lowercase 6 digits' => ['ch123456'],
-            'CH valid lowercase E + 9 digits' => ['che123456789'],
-            'CH valid E + 9 digits + lowercase suffix' => ['CHE123456789tva'],
+            'CH valid lowercase E + 9 digits' => ['che107787577'],
+            'CH valid E + 9 digits + lowercase suffix' => ['CHE107787577tva'],
         ];
     }
 
@@ -344,6 +345,9 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+            'CH invalid check digit' => ['CHE107787578'],
+            'CH invalid check digit with suffix' => ['CHE100155213 MWST'],
+            'CH invalid sequential digits' => ['CHE123456789'],
         ];
     }
 
