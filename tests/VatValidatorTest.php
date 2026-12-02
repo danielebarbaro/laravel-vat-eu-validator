@@ -159,6 +159,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validPlVatFormatsProvider')]
+    public function testPlVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidPlVatFormatsProvider')]
+    public function testPlVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -473,6 +485,31 @@ class VatValidatorTest extends TestCase
             'DE invalid sequential digits' => ['DE123456789'],
             'DE invalid leading zero' => ['DE012345679'],
             'DE invalid 8 digits' => ['DE81136305'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validPlVatFormatsProvider(): array
+    {
+        return [
+            'PL valid' => ['PL5211355116'],
+            'PL valid other' => ['PL5840304472'],
+            'PL valid lowercase' => ['pl5342152448'],
+            'PL valid with surrounding spaces' => [' PL5423074698 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidPlVatFormatsProvider(): array
+    {
+        return [
+            'PL invalid check digit' => ['PL5211355117'],
+            'PL invalid remainder 10' => ['PL1234567890'],
+            'PL invalid 9 digits' => ['PL521135511'],
         ];
     }
 

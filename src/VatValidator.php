@@ -108,6 +108,10 @@ class VatValidator
             return $this->validateAtVat($number);
         }
 
+        if ($validate_rule && $country === 'PL') {
+            return $this->validatePlVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -337,5 +341,24 @@ class VatValidator
         $sum = self::luhnCheck(substr($vatNumber, 1, 7));
 
         return (16 - $sum % 10) % 10 === (int) $vatNumber[8];
+    }
+
+    /**
+     * Validates a Polish VAT number.
+     *
+     * The first nine digits weighted 6, 5, 7, 2, 3, 4, 5, 6, 7 sum to the
+     * last digit modulo 11. A remainder of 10 is never issued.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validatePlVat(string $vatNumber): bool
+    {
+        $sum = 0;
+        foreach ([6, 5, 7, 2, 3, 4, 5, 6, 7] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i];
+        }
+
+        return $sum % 11 === (int) $vatNumber[9];
     }
 }
