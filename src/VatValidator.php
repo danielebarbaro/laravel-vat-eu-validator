@@ -86,6 +86,10 @@ class VatValidator
             return $result % 10 == 0;
         }
 
+        if ($validate_rule && $country === 'DE') {
+            return $this->validateDeVat($number);
+        }
+
         if ($validate_rule && $country === 'HU') {
             return $this->validateHuVat($number);
         }
@@ -114,6 +118,30 @@ class VatValidator
         }
 
         return $result;
+    }
+
+    /**
+     * Validates a German VAT number.
+     *
+     * The first digit is never 0 and the last one is an ISO 7064 Mod 11,10
+     * check digit.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateDeVat(string $vatNumber): bool
+    {
+        if ($vatNumber[0] === '0') {
+            return false;
+        }
+
+        $product = 10;
+        for ($i = 0; $i < 8; ++$i) {
+            $sum = ((int) $vatNumber[$i] + $product) % 10;
+            $product = (2 * ($sum === 0 ? 10 : $sum)) % 11;
+        }
+
+        return (11 - $product) % 10 === (int) $vatNumber[8];
     }
 
     /**

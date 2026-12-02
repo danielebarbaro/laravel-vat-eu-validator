@@ -63,6 +63,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validDeVatFormatsProvider')]
+    public function testDeVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidDeVatFormatsProvider')]
+    public function testDeVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     #[DataProvider('validChVatFormatsProvider')]
     public function testChVatValidFormat(string $vat_number): void
     {
@@ -197,6 +209,33 @@ class VatValidatorTest extends TestCase
             'FR forbidden letter I in second key char' => ['FR1I303265045'],
             'FR SIREN too short' => ['FR4030326504'],
             'FR SIREN too long' => ['FR403032650456'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validDeVatFormatsProvider(): array
+    {
+        return [
+            'DE valid' => ['DE811363057'],
+            'DE valid check digit 0' => ['DE129390950'],
+            'DE valid lowercase' => ['de129304291'],
+            'DE valid with surrounding spaces' => [' DE195131068 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidDeVatFormatsProvider(): array
+    {
+        return [
+            'DE invalid check digit' => ['DE811363058'],
+            'DE invalid swapped digits' => ['DE813913875'],
+            'DE invalid sequential digits' => ['DE123456789'],
+            'DE invalid leading zero' => ['DE012345679'],
+            'DE invalid 8 digits' => ['DE81136305'],
         ];
     }
 
