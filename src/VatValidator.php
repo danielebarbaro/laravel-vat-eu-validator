@@ -104,6 +104,10 @@ class VatValidator
             return $this->validateDeVat($number);
         }
 
+        if ($validate_rule && $country === 'AT') {
+            return $this->validateAtVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -317,5 +321,21 @@ class VatValidator
         }
 
         return (11 - $product) % 10 === (int) $vatNumber[8];
+    }
+
+    /**
+     * Validates an Austrian VAT number.
+     *
+     * The last digit is 6 minus the Luhn sum of the seven digits after the
+     * U, modulo 10.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateAtVat(string $vatNumber): bool
+    {
+        $sum = self::luhnCheck(substr($vatNumber, 1, 7));
+
+        return (16 - $sum % 10) % 10 === (int) $vatNumber[8];
     }
 }

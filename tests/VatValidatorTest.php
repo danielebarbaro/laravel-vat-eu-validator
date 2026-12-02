@@ -272,9 +272,10 @@ class VatValidatorTest extends TestCase
     public static function validAtVatFormatsProvider(): array
     {
         return [
-            'AT valid U + 8 digits' => ['ATU12345678'],
-            'AT valid lowercase' => ['atu12345678'],
-            'AT valid with surrounding spaces' => [' ATU12345678 '],
+            'AT valid U + 8 digits' => ['ATU13585627'],
+            'AT valid check digit 0' => ['ATU54300000'],
+            'AT valid lowercase' => ['atu46080404'],
+            'AT valid with surrounding spaces' => [' ATU61195628 '],
         ];
     }
 
@@ -288,6 +289,9 @@ class VatValidatorTest extends TestCase
             'AT invalid missing U' => ['AT123456789'],
             'AT invalid 7 digits' => ['ATU1234567'],
             'AT invalid 9 digits' => ['ATU123456789'],
+            'AT invalid check digit' => ['ATU13585628'],
+            'AT invalid swapped digits' => ['ATU61191628'],
+            'AT invalid sequential digits' => ['ATU12345678'],
         ];
     }
 
