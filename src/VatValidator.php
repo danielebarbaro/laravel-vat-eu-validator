@@ -120,6 +120,10 @@ class VatValidator
             return $this->validateSiVat($number);
         }
 
+        if ($validate_rule && $country === 'DK') {
+            return $this->validateDkVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -412,5 +416,30 @@ class VatValidator
         $check = 11 - $sum % 11;
 
         return $check !== 11 && $check % 10 === (int) $vatNumber[7];
+    }
+
+    /**
+     * Validates a Danish VAT number.
+     *
+     * The first digit is never 0 and the eight digits weighted 2, 7, 6, 5,
+     * 4, 3, 2, 1 sum to a multiple of 11.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateDkVat(string $vatNumber): bool
+    {
+        $digits = str_replace(' ', '', $vatNumber);
+
+        if ($digits[0] === '0') {
+            return false;
+        }
+
+        $sum = 0;
+        foreach ([2, 7, 6, 5, 4, 3, 2, 1] as $i => $weight) {
+            $sum += $weight * (int) $digits[$i];
+        }
+
+        return $sum % 11 === 0;
     }
 }
