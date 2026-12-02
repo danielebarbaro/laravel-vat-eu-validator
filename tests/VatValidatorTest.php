@@ -291,6 +291,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validLtVatFormatsProvider')]
+    public function testLtVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidLtVatFormatsProvider')]
+    public function testLtVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -881,6 +893,33 @@ class VatValidatorTest extends TestCase
         return [
             'EL invalid check digit' => ['EL094012835'],
             'EL invalid sequential digits' => ['EL123456789'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validLtVatFormatsProvider(): array
+    {
+        return [
+            'LT valid 9 digits' => ['LT119511515'],
+            'LT valid 12 digits' => ['LT100001919017'],
+            'LT valid 12 digits using the second weights' => ['LT100004801610'],
+            'LT valid lowercase' => ['lt235449811'],
+            'LT valid with surrounding spaces' => [' LT290068995116 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidLtVatFormatsProvider(): array
+    {
+        return [
+            'LT invalid 9 digits check digit' => ['LT119511516'],
+            'LT invalid 12 digits check digit' => ['LT100001919018'],
+            'LT invalid 9 digits without 1 before the check digit' => ['LT119511259'],
+            'LT invalid 12 digits without 1 before the check digit' => ['LT100001919005'],
         ];
     }
 

@@ -156,6 +156,10 @@ class VatValidator
             return $this->validateElVat($number);
         }
 
+        if ($validate_rule && $country === 'LT') {
+            return $this->validateLtVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -635,5 +639,38 @@ class VatValidator
         }
 
         return $sum % 11 % 10 === (int) $vatNumber[8];
+    }
+
+    /**
+     * Validates a Lithuanian VAT number.
+     *
+     * Both lengths have 1 as their second-to-last digit. The check digit is
+     * the other digits weighted 1 to 9 cyclically, modulo 11; a remainder
+     * of 10 is recomputed with the weights shifted by two, modulo 11 and 10.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateLtVat(string $vatNumber): bool
+    {
+        $last = strlen($vatNumber) - 1;
+
+        if ($vatNumber[$last - 1] !== '1') {
+            return false;
+        }
+
+        $sum = 0;
+        for ($i = 0; $i < $last; ++$i) {
+            $sum += (1 + $i % 9) * (int) $vatNumber[$i];
+        }
+
+        if ($sum % 11 === 10) {
+            $sum = 0;
+            for ($i = 0; $i < $last; ++$i) {
+                $sum += (1 + ($i + 2) % 9) * (int) $vatNumber[$i];
+            }
+        }
+
+        return $sum % 11 % 10 === (int) $vatNumber[$last];
     }
 }
