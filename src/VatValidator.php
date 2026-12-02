@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'CZ') {
+            return $this->validateCzVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,82 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Czech VAT number.
+     *
+     * Legal entities have eight digits, never start with 9 and end with a
+     * check digit weighted 8 down to 2. Nine digits starting with 6 have a
+     * check digit over the seven in between. Other nine and ten digits are
+     * birth numbers.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateCzVat(string $vatNumber): bool
+    {
+        $length = strlen($vatNumber);
+
+        if ($length === 8) {
+            if ($vatNumber[0] === '9') {
+                return false;
+            }
+
+            $sum = 0;
+            for ($i = 0; $i < 7; ++$i) {
+                $sum += (8 - $i) * (int) $vatNumber[$i];
+            }
+
+            $check = (11 - $sum % 11) % 11;
+
+            return ($check === 0 ? 1 : $check) % 10 === (int) $vatNumber[7];
+        }
+
+        if ($length === 9 && $vatNumber[0] === '6') {
+            $sum = 0;
+            for ($i = 1; $i < 8; ++$i) {
+                $sum += (9 - $i) * (int) $vatNumber[$i];
+            }
+
+            return (18 - (10 - $sum % 11) % 11) % 10 === (int) $vatNumber[8];
+        }
+
+        return $this->isBirthNumber($vatNumber);
+    }
+
+    /**
+     * Whether a number is a valid Czech or Slovak birth number.
+     *
+     * Nine-digit numbers were issued until 1953 and carry no check digit.
+     * Ten-digit ones end with the first nine modulo 11, modulo 10. Women
+     * have 50, and later registrations 20, added to the month.
+     *
+     * @param string $number
+     * @return bool
+     */
+    private function isBirthNumber(string $number): bool
+    {
+        $year = 1900 + (int) substr($number, 0, 2);
+        $month = (int) substr($number, 2, 2) % 50 % 20;
+        $day = (int) substr($number, 4, 2);
+
+        if (strlen($number) === 9) {
+            if ($year >= 1980) {
+                $year -= 100;
+            }
+
+            if ($year > 1953) {
+                return false;
+            }
+        } elseif ($year < 1954) {
+            $year += 100;
+        }
+
+        if (! checkdate($month, $day, $year)) {
+            return false;
+        }
+
+        return strlen($number) === 9 || (int) substr($number, 0, 9) % 11 % 10 === (int) $number[9];
     }
 }
