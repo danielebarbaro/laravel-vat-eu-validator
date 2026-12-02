@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validEeVatFormatsProvider')]
+    public function testEeVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidEeVatFormatsProvider')]
+    public function testEeVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,31 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validEeVatFormatsProvider(): array
+    {
+        return [
+            'EE valid' => ['EE100931558'],
+            'EE valid other' => ['EE100594102'],
+            'EE valid lowercase' => ['ee100523487'],
+            'EE valid with surrounding spaces' => [' EE100832107 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidEeVatFormatsProvider(): array
+    {
+        return [
+            'EE invalid check digit' => ['EE100931559'],
+            'EE invalid swapped digits' => ['EE100941558'],
+            'EE invalid sequential digits' => ['EE123456789'],
         ];
     }
 
