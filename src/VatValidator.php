@@ -98,6 +98,10 @@ class VatValidator
             return $this->validateBeVat($number);
         }
 
+        if ($validate_rule && $country === 'NL') {
+            return $this->validateNlVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -238,5 +242,32 @@ class VatValidator
         $base = (int) substr($vatNumber, 0, 8);
 
         return (int) substr($vatNumber, 8, 2) === 97 - ($base % 97);
+    }
+
+    /**
+     * Validates a Dutch VAT number.
+     *
+     * Numbers derived from an RSIN pass the eleven test on their nine digits.
+     * Numbers issued to sole proprietors since 2020 pass ISO 7064 Mod 97-10
+     * on the whole number, with N, L and B read as 23, 21 and 11.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateNlVat(string $vatNumber): bool
+    {
+        $digits = substr($vatNumber, 0, 9);
+        $suffix = substr($vatNumber, 10, 2);
+
+        if ((int) $digits === 0 || $suffix === '00') {
+            return false;
+        }
+
+        $sum = -(int) $digits[8];
+        for ($i = 0; $i < 8; ++$i) {
+            $sum += (9 - $i) * (int) $digits[$i];
+        }
+
+        return $sum % 11 === 0 || (int) ('2321' . $digits . '11' . $suffix) % 97 === 1;
     }
 }
