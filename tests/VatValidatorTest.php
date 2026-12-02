@@ -243,6 +243,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validHrVatFormatsProvider')]
+    public function testHrVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidHrVatFormatsProvider')]
+    public function testHrVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -735,6 +747,29 @@ class VatValidatorTest extends TestCase
         return [
             'MT invalid check digit' => ['MT10396418'],
             'MT invalid sequential digits' => ['MT12345678'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validHrVatFormatsProvider(): array
+    {
+        return [
+            'HR valid' => ['HR33392005961'],
+            'HR valid lowercase' => ['hr33392005961'],
+            'HR valid with surrounding spaces' => [' HR33392005961 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidHrVatFormatsProvider(): array
+    {
+        return [
+            'HR invalid check digit' => ['HR33392005962'],
+            'HR invalid sequential digits' => ['HR12345678901'],
         ];
     }
 

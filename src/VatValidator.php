@@ -140,6 +140,10 @@ class VatValidator
             return $this->validateMtVat($number);
         }
 
+        if ($validate_rule && $country === 'HR') {
+            return $this->validateHrVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -531,5 +535,24 @@ class VatValidator
         }
 
         return $sum % 37 === 0;
+    }
+
+    /**
+     * Validates a Croatian VAT number.
+     *
+     * The last digit is an ISO 7064 Mod 11,10 check digit.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateHrVat(string $vatNumber): bool
+    {
+        $product = 10;
+        for ($i = 0; $i < 10; ++$i) {
+            $sum = ((int) $vatNumber[$i] + $product) % 10;
+            $product = (2 * ($sum === 0 ? 10 : $sum)) % 11;
+        }
+
+        return (11 - $product) % 10 === (int) $vatNumber[10];
     }
 }
