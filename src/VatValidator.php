@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'RO') {
+            return $this->validateRoVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,31 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Romanian VAT number.
+     *
+     * The first digit is never 0. The digits before the check digit are
+     * padded to nine and weighted 7, 5, 3, 2, 1, 7, 5, 3, 2; ten times
+     * their sum, modulo 11 and 10, is the check digit.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateRoVat(string $vatNumber): bool
+    {
+        if ($vatNumber[0] === '0') {
+            return false;
+        }
+
+        $digits = str_pad(substr($vatNumber, 0, -1), 9, '0', STR_PAD_LEFT);
+
+        $sum = 0;
+        foreach ([7, 5, 3, 2, 1, 7, 5, 3, 2] as $i => $weight) {
+            $sum += $weight * (int) $digits[$i];
+        }
+
+        return $sum * 10 % 11 % 10 === (int) substr($vatNumber, -1);
     }
 }
