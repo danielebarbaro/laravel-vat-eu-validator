@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'EL') {
+            return $this->validateElVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,24 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Greek VAT number.
+     *
+     * The last digit is the first eight weighted 256 down to 2, modulo 11,
+     * modulo 10.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateElVat(string $vatNumber): bool
+    {
+        $sum = 0;
+        for ($i = 0; $i < 8; ++$i) {
+            $sum = ($sum + (int) $vatNumber[$i]) * 2;
+        }
+
+        return $sum % 11 % 10 === (int) $vatNumber[8];
     }
 }
