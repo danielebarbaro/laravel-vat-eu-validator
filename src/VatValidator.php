@@ -167,8 +167,10 @@ class VatValidator
     /**
      * Validates a French VAT number.
      *
-     * Only numeric keys carry a checksum; alphanumeric ones are already
-     * constrained by the format pattern.
+     * Unless it starts with 000 (Monaco), the SIREN ends with a Luhn check
+     * digit. A numeric key is (12 + 3 * SIREN) modulo 97. A letter key is
+     * read in 0-9 A-H J-N P-Z, and its value v satisfies
+     * (SIREN + 1 + v / 11) mod 11 = v mod 11.
      *
      * @param string $vatNumber
      * @return bool
@@ -176,14 +178,22 @@ class VatValidator
     private function validateFrVat(string $vatNumber): bool
     {
         $key = substr($vatNumber, 0, 2);
+        $siren = substr($vatNumber, 2, 9);
 
-        if (! ctype_digit($key)) {
-            return true;
+        if (! str_starts_with($siren, '000') && self::luhnCheck($siren) % 10 !== 0) {
+            return false;
         }
 
-        $siren = (int) substr($vatNumber, 2, 9);
+        if (ctype_digit($key)) {
+            return (int) $key === (12 + 3 * ((int) $siren % 97)) % 97;
+        }
 
-        return (int) $key === (12 + 3 * ($siren % 97)) % 97;
+        $alphabet = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $value = ctype_digit($key[0])
+            ? strpos($alphabet, $key[0]) * 24 + strpos($alphabet, $key[1]) - 10
+            : strpos($alphabet, $key[0]) * 34 + strpos($alphabet, $key[1]) - 100;
+
+        return ((int) $siren + 1 + intdiv($value, 11)) % 11 === $value % 11;
     }
 
     /**
