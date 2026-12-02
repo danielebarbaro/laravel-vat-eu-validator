@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validLvVatFormatsProvider')]
+    public function testLvVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidLvVatFormatsProvider')]
+    public function testLvVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,34 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validLvVatFormatsProvider(): array
+    {
+        return [
+            'LV valid legal entity' => ['LV40003521600'],
+            'LV valid legal entity starting with 9' => ['LV90000528023'],
+            'LV valid old personal code' => ['LV16117519997'],
+            'LV valid new personal code' => ['LV32867300679'],
+            'LV valid lowercase' => ['lv40103157009'],
+            'LV valid with surrounding spaces' => [' LV50003993021 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidLvVatFormatsProvider(): array
+    {
+        return [
+            'LV invalid legal entity checksum' => ['LV40003521601'],
+            'LV invalid sequential digits' => ['LV12345678901'],
+            'LV invalid old personal code date' => ['LV16137519994'],
+            'LV invalid new personal code check digit' => ['LV32867300677'],
         ];
     }
 
