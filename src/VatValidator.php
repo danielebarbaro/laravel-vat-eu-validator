@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'LV') {
+            return $this->validateLvVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -219,5 +223,43 @@ class VatValidator
             substr($vatNumber, 0, 2),
             substr($vatNumber, 2),
         ];
+    }
+
+    /**
+     * Validates a Latvian VAT number.
+     *
+     * Legal entities start above 3 and their digits weighted 9, 1, 4, 8, 3,
+     * 10, 2, 5, 7, 6, 1 sum to 3 modulo 11. Personal codes end with 1 plus
+     * the first ten weighted 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, modulo 11 and
+     * 10; those not starting with 32 begin with a birth date.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateLvVat(string $vatNumber): bool
+    {
+        if ($vatNumber[0] > '3') {
+            $sum = 0;
+            foreach ([9, 1, 4, 8, 3, 10, 2, 5, 7, 6, 1] as $i => $weight) {
+                $sum += $weight * (int) $vatNumber[$i];
+            }
+
+            return $sum % 11 === 3;
+        }
+
+        if (! str_starts_with($vatNumber, '32')) {
+            $year = 1800 + 100 * (int) $vatNumber[6] + (int) substr($vatNumber, 4, 2);
+
+            if (! checkdate((int) substr($vatNumber, 2, 2), (int) substr($vatNumber, 0, 2), $year)) {
+                return false;
+            }
+        }
+
+        $sum = 1;
+        foreach ([10, 5, 8, 4, 2, 1, 6, 3, 7, 9] as $i => $weight) {
+            $sum += $weight * (int) $vatNumber[$i];
+        }
+
+        return $sum % 11 % 10 === (int) $vatNumber[10];
     }
 }
