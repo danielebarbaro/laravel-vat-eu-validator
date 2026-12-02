@@ -51,6 +51,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validItVatFormatsProvider')]
+    public function testItVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidItVatFormatsProvider')]
+    public function testItVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     #[DataProvider('validFrVatFormatsProvider')]
     public function testFrVatValidFormat(string $vat_number): void
     {
@@ -166,6 +178,36 @@ class VatValidatorTest extends TestCase
             'XI invalid HA too long' => ['XIHA1234'],
             'XI invalid unknown prefix' => ['XIZZ123'],
             'XI leakage test' => ['XIXX123456789012YY'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validItVatFormatsProvider(): array
+    {
+        return [
+            'IT valid office code 015' => ['IT00743110157'],
+            'IT valid office code 100' => ['IT09596821000'],
+            'IT valid office code 120' => ['IT02153481201'],
+            'IT valid office code 999' => ['IT00118439991'],
+            'IT valid lowercase' => ['it00743110157'],
+        ];
+    }
+
+    /**
+     * Numbers whose Luhn check digit is correct.
+     *
+     * @return array<string, array<string>>
+     */
+    public static function invalidItVatFormatsProvider(): array
+    {
+        return [
+            'IT invalid office code 000' => ['IT00743110009'],
+            'IT invalid office code 101' => ['IT00743111015'],
+            'IT invalid office code 119' => ['IT00743111197'],
+            'IT invalid office code 500' => ['IT00743115008'],
+            'IT invalid taxpayer number of zeros' => ['IT00000000018'],
         ];
     }
 
