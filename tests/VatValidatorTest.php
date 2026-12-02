@@ -546,11 +546,11 @@ class VatValidatorTest extends TestCase
     {
         return [
             'IE valid current style' => ['IE6388047V'],
-            'IE valid current style with a second letter' => ['IE1234567FA'],
-            'IE valid current style with W as second letter' => ['IE1234567FW'],
-            'IE valid old style with a letter' => ['IE1A23456A'],
-            'IE valid old style with a plus sign' => ['IE1+23456A'],
-            'IE valid old style with an asterisk' => ['IE1*23456A'],
+            'IE valid current style with a second letter' => ['IE6433435OA'],
+            'IE valid current style with W as second letter' => ['IE6433435FW'],
+            'IE valid old style with a letter' => ['IE8D79739I'],
+            'IE valid old style with a plus sign' => ['IE1+23456W'],
+            'IE valid old style with an asterisk' => ['IE1*23456W'],
             'IE valid lowercase' => ['ie6388047v'],
             'IE valid with surrounding spaces' => [' IE6388047V '],
         ];
@@ -570,6 +570,10 @@ class VatValidatorTest extends TestCase
             'IE invalid old style too short' => ['IE1A2345A'],
             'IE invalid old style check letter out of range' => ['IE1A23456X'],
             'IE invalid too long' => ['IE1234567FAB'],
+            'IE invalid check letter' => ['IE6433435E'],
+            'IE invalid second letter' => ['IE6433435OB'],
+            'IE invalid old style check letter' => ['IE8D79729I'],
+            'IE invalid mistyped digit' => ['IE4731823H'],
         ];
     }
 

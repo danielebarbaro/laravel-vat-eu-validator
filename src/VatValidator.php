@@ -184,6 +184,10 @@ class VatValidator
             return $this->validateEsVat($number);
         }
 
+        if ($validate_rule && $country === 'IE') {
+            return $this->validateIeVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -958,5 +962,36 @@ class VatValidator
         $check = (10 - $sum % 10) % 10;
 
         return $last === (string) $check || $last === 'JABCDEFGHI'[$check];
+    }
+
+    /**
+     * Validates an Irish VAT number.
+     *
+     * The check letter is the seven digits weighted 8 down to 2, plus 9
+     * times the position of the second letter, modulo 23, in
+     * WABCDEFGHIJKLMNOPQRSTUV. Old style numbers are read as 0, the five
+     * digits after the second character, and the first digit.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateIeVat(string $vatNumber): bool
+    {
+        $alphabet = 'WABCDEFGHIJKLMNOPQRSTUV';
+
+        if (ctype_digit(substr($vatNumber, 0, 7))) {
+            $digits = substr($vatNumber, 0, 7);
+            $secondLetter = substr($vatNumber, 8);
+        } else {
+            $digits = '0' . substr($vatNumber, 2, 5) . $vatNumber[0];
+            $secondLetter = '';
+        }
+
+        $sum = $secondLetter === '' ? 0 : 9 * strpos($alphabet, $secondLetter);
+        for ($i = 0; $i < 7; ++$i) {
+            $sum += (8 - $i) * (int) $digits[$i];
+        }
+
+        return $alphabet[$sum % 23] === $vatNumber[7];
     }
 }
