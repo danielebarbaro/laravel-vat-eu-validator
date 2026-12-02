@@ -315,6 +315,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validCzVatFormatsProvider')]
+    public function testCzVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidCzVatFormatsProvider')]
+    public function testCzVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -960,6 +972,38 @@ class VatValidatorTest extends TestCase
             'LV invalid sequential digits' => ['LV12345678901'],
             'LV invalid old personal code date' => ['LV16137519994'],
             'LV invalid new personal code check digit' => ['LV32867300677'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validCzVatFormatsProvider(): array
+    {
+        return [
+            'CZ valid legal entity' => ['CZ25123891'],
+            'CZ valid legal entity starting with 0' => ['CZ00023205'],
+            'CZ valid special 9 digits' => ['CZ640903926'],
+            'CZ valid 10 digit birth number' => ['CZ7103192745'],
+            'CZ valid 10 digit birth number of a woman' => ['CZ7652046248'],
+            'CZ valid 9 digit birth number before 1954' => ['CZ391231123'],
+            'CZ valid lowercase' => ['cz61989100'],
+            'CZ valid with surrounding spaces' => [' CZ6306150004 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidCzVatFormatsProvider(): array
+    {
+        return [
+            'CZ invalid legal entity check digit' => ['CZ25123890'],
+            'CZ invalid legal entity starting with 9' => ['CZ91234565'],
+            'CZ invalid special 9 digits check digit' => ['CZ640903927'],
+            'CZ invalid birth number check digit' => ['CZ7103192746'],
+            'CZ invalid birth number month' => ['CZ7113192746'],
+            'CZ invalid 9 digit birth number after 1953' => ['CZ551231123'],
         ];
     }
 
