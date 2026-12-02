@@ -123,6 +123,18 @@ class VatValidatorTest extends TestCase
         self::assertFalse($this->validator->validateFormat($vat_number));
     }
 
+    #[DataProvider('validSeVatFormatsProvider')]
+    public function testSeVatValidFormat(string $vat_number): void
+    {
+        self::assertTrue($this->validator->validateFormat($vat_number));
+    }
+
+    #[DataProvider('invalidSeVatFormatsProvider')]
+    public function testSeVatInvalidFormat(string $vat_number): void
+    {
+        self::assertFalse($this->validator->validateFormat($vat_number));
+    }
+
     /**
      * Numbers whose alternation branches used to match unanchored.
      *
@@ -344,6 +356,31 @@ class VatValidatorTest extends TestCase
             'CH invalid double suffix' => ['CHE123456789TVAMWST'],
             'CH invalid special chars' => ['CH12-34-56'],
             'CH invalid missing E' => ['CH123456789TVA'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function validSeVatFormatsProvider(): array
+    {
+        return [
+            'SE valid' => ['SE556200077701'],
+            'SE valid other' => ['SE202100500001'],
+            'SE valid lowercase' => ['se556759324801'],
+            'SE valid with surrounding spaces' => [' SE556043606401 '],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string>>
+     */
+    public static function invalidSeVatFormatsProvider(): array
+    {
+        return [
+            'SE invalid check digit' => ['SE556200077801'],
+            'SE invalid suffix' => ['SE556200077702'],
+            'SE invalid sequential digits' => ['SE123456789101'],
         ];
     }
 
