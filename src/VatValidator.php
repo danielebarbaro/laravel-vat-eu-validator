@@ -94,6 +94,10 @@ class VatValidator
             return $this->validateFrVat($number);
         }
 
+        if ($validate_rule && $country === 'BE') {
+            return $this->validateBeVat($number);
+        }
+
         return $validate_rule;
     }
 
@@ -184,6 +188,21 @@ class VatValidator
         $siren = (int) substr($vatNumber, 2, 9);
 
         return (int) $key === (12 + 3 * ($siren % 97)) % 97;
+    }
+
+    /**
+     * Validates a Belgian VAT number.
+     *
+     * The last two digits are 97 minus the first eight modulo 97.
+     *
+     * @param string $vatNumber
+     * @return bool
+     */
+    private function validateBeVat(string $vatNumber): bool
+    {
+        $base = (int) substr($vatNumber, 0, 8);
+
+        return (int) substr($vatNumber, 8, 2) === 97 - ($base % 97);
     }
 
     /**
